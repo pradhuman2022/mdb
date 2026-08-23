@@ -1,0 +1,16 @@
+# Every node uses this same shape — only addr/wal differ per instance.
+# There is no role field: which node is leader is decided at runtime by
+# ZooKeeper election (internal/engine + cmd/mdbd/election.go), not by config.
+#
+# Requires ZooKeeper running, e.g.:
+#   docker run -d --name mdb-zk -p 2181:2181 zookeeper:3.9
+
+addr: ":9001"
+wal: "candidate1.wal"
+zk_addr: "localhost:2181"
+
+# Optional; shown here with their defaults.
+# sync_acks: 0        # 0 = async. >0 = wait for that many follower acks before confirming a write (only matters while this node is leader).
+# sync_timeout: "2s"  # only used when sync_acks > 0
+# read_timeout: "30s"
+# write_timeout: "30s"

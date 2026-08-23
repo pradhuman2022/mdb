@@ -1,0 +1,3 @@
+addr: ":9003"
+wal: "candidate3.wal"
+zk_addr: "localhost:2181"

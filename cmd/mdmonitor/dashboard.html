@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mdb cluster monitor</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --border: #2a2f3a;
+    --ink: #e6e8eb;
+    --muted: #8b93a1;
+    --leader: #6f93ff;
+    --follower: #35c2b3;
+    --dead: #e0555f;
+    --tombstone: #e0a44a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    margin: 0;
+    padding: 1.5rem;
+  }
+  h1 { font-size: 1.1rem; margin: 0 0 0.25rem; }
+  .meta { color: var(--muted); font-size: 0.8rem; margin-bottom: 1.25rem; }
+  .meta.error { color: var(--dead); }
+  .nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .node {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+  }
+  .node.dead { border-color: var(--dead); opacity: 0.7; }
+  .node-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+  .addr { font-weight: 600; font-size: 0.95rem; }
+  .role {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+  .role.leader { color: var(--leader); border: 1px solid var(--leader); }
+  .role.follower { color: var(--follower); border: 1px solid var(--follower); }
+  .seq { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.6rem; }
+  .err { color: var(--dead); font-size: 0.8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th, td { text-align: left; padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+  .deleted { color: var(--tombstone); text-decoration: line-through; }
+  .empty { color: var(--muted); font-size: 0.8rem; font-style: italic; }
+</style>
+</head>
+<body>
+  <h1>mdb cluster monitor</h1>
+  <div class="meta" id="meta">loading…</div>
+  <div class="nodes" id="nodes"></div>
+
+<script>
+async function refresh() {
+  let data;
+  try {
+    const res = await fetch('/api/state');
+    data = await res.json();
+  } catch (e) {
+    document.getElementById('meta').textContent = 'failed to reach mdmonitor: ' + e;
+    document.getElementById('meta').className = 'meta error';
+    return;
+  }
+
+  const meta = document.getElementById('meta');
+  if (data.zkError) {
+    meta.textContent = `zookeeper (${data.zkAddr}) unreachable: ${data.zkError}`;
+    meta.className = 'meta error';
+  } else {
+    meta.textContent = `zookeeper: ${data.zkAddr} — last updated ${data.fetchedAt} — ${(data.nodes||[]).length} node(s) registered`;
+    meta.className = 'meta';
+  }
+
+  const container = document.getElementById('nodes');
+  container.innerHTML = '';
+
+  for (const n of (data.nodes || [])) {
+    const div = document.createElement('div');
+    div.className = 'node' + (n.reachable ? '' : ' dead');
+
+    const head = document.createElement('div');
+    head.className = 'node-head';
+    head.innerHTML = `<span class="addr">${n.addr}</span><span class="role ${n.role}">${n.role}</span>`;
+    div.appendChild(head);
+
+    if (!n.reachable) {
+      const err = document.createElement('div');
+      err.className = 'err';
+      err.textContent = 'unreachable: ' + (n.error || 'unknown error');
+      div.appendChild(err);
+      container.appendChild(div);
+      continue;
+    }
+
+    const seq = document.createElement('div');
+    seq.className = 'seq';
+    seq.textContent = n.role === 'leader'
+      ? `last applied seq: ${n.lastSeq} — epoch ${n.epoch}`
+      : `last applied seq: ${n.lastSeq}`;
+    div.appendChild(seq);
+
+    if (!n.entries || n.entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '(no keys)';
+      div.appendChild(empty);
+    } else {
+      const table = document.createElement('table');
+      table.innerHTML = '<tr><th>key</th><th>value</th><th>seq</th></tr>';
+      for (const e of n.entries) {
+        const tr = document.createElement('tr');
+        if (e.deleted) tr.className = 'deleted';
+        tr.innerHTML = `<td>${e.key}</td><td>${e.deleted ? '(tombstone)' : escapeHtml(e.value)}</td><td>${e.seq}</td>`;
+        table.appendChild(tr);
+      }
+      div.appendChild(table);
+    }
+
+    container.appendChild(div);
+  }
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+CLAUDE.md
+
+# Runtime artifacts: compiled binaries, WAL files, logs, generated configs.
+# Everything scripts/start-cluster.sh writes lives under run/ — nothing in
+# here should ever be committed.
+run/
+
+# In case a binary ever gets built at the repo root instead of into run/.
+/mdbd
+/mdbctl
+/mdmonitor
