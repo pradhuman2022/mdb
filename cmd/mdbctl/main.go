@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/ramsaxena42/mdb/internal/proto"
+	"github.com/pradhuman2022/mdb/internal/proto"
 )
 
 func main() {

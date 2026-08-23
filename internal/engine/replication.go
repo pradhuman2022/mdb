@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ramsaxena42/mdb/internal/wal"
+	"github.com/pradhuman2022/mdb/internal/wal"
 )
 
 // replicationHub holds everything Engine needs to act as a replication

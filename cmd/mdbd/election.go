@@ -10,10 +10,10 @@ import (
 
 	"github.com/go-zookeeper/zk"
 
-	"github.com/ramsaxena42/mdb/internal/engine"
-	"github.com/ramsaxena42/mdb/internal/proto"
-	"github.com/ramsaxena42/mdb/internal/wal"
-	"github.com/ramsaxena42/mdb/internal/zkschema"
+	"github.com/pradhuman2022/mdb/internal/engine"
+	"github.com/pradhuman2022/mdb/internal/proto"
+	"github.com/pradhuman2022/mdb/internal/wal"
+	"github.com/pradhuman2022/mdb/internal/zkschema"
 )
 
 const (

@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ramsaxena42/mdb/internal/wal"
+	"github.com/pradhuman2022/mdb/internal/wal"
 )
 
 func TestSetGetDelete(t *testing.T) {

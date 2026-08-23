@@ -6,7 +6,7 @@ import (
 	"encoding/gob"
 	"io"
 
-	"github.com/ramsaxena42/mdb/internal/store"
+	"github.com/pradhuman2022/mdb/internal/store"
 )
 
 type Op byte

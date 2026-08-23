@@ -1,4 +1,4 @@
-module github.com/ramsaxena42/mdb
+module github.com/pradhuman2022/mdb
 
 go 1.23.6
 

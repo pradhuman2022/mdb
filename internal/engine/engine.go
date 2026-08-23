@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ramsaxena42/mdb/internal/store"
-	"github.com/ramsaxena42/mdb/internal/wal"
+	"github.com/pradhuman2022/mdb/internal/store"
+	"github.com/pradhuman2022/mdb/internal/wal"
 )
 
 const (

@@ -6,9 +6,9 @@ import (
 	"net"
 	"time"
 
-	"github.com/ramsaxena42/mdb/internal/engine"
-	"github.com/ramsaxena42/mdb/internal/proto"
-	"github.com/ramsaxena42/mdb/internal/wal"
+	"github.com/pradhuman2022/mdb/internal/engine"
+	"github.com/pradhuman2022/mdb/internal/proto"
+	"github.com/pradhuman2022/mdb/internal/wal"
 )
 
 // handleConn serves one client connection. Every node runs this same

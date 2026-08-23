@@ -11,7 +11,7 @@ import (
 
 	"github.com/go-zookeeper/zk"
 
-	"github.com/ramsaxena42/mdb/internal/zkschema"
+	"github.com/pradhuman2022/mdb/internal/zkschema"
 )
 
 const zkSessionTimeout = 10 * time.Second
