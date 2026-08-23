@@ -154,6 +154,17 @@ write_candidate_config() {
 	wal: "${RUN_DIR}/candidate${n}.wal"
 	zk_addr: "${ZK_ADDR}"
 	EOF
+
+	# SYNC_ACKS env var (optional): SYNC_ACKS=1 scripts/start-cluster.sh
+	# turns on semi-sync on every candidate, since any of them could end up
+	# leader. Unset/empty leaves it out entirely, so mdbd's own default
+	# (0, async) applies.
+	if [ -n "${SYNC_ACKS:-}" ]; then
+		{
+			echo "sync_acks: ${SYNC_ACKS}"
+			echo "sync_timeout: \"${SYNC_TIMEOUT:-2s}\""
+		} >> "$CONFIG_DIR/candidate${n}.yaml"
+	fi
 }
 
 # start_candidate N: starts candidateN.yaml in the background, records its

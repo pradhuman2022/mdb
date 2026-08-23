@@ -9,8 +9,9 @@ addr: ":9001"
 wal: "candidate1.wal"
 zk_addr: "localhost:2181"
 
+sync_acks: 1          # wait for at least 1 follower to ack before confirming a write (only matters while this node is leader)
+sync_timeout: "2s"    # fail the write if no ack arrives in time, rather than silently degrading to async
+
 # Optional; shown here with their defaults.
-# sync_acks: 0        # 0 = async. >0 = wait for that many follower acks before confirming a write (only matters while this node is leader).
-# sync_timeout: "2s"  # only used when sync_acks > 0
 # read_timeout: "30s"
 # write_timeout: "30s"
